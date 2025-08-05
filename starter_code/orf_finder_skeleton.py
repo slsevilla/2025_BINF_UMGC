@@ -213,10 +213,6 @@ def main():
         except FileNotFoundError:
             user_filepath = input("File not found, enter a correct file name or type 'End' to quit:")
 
-#Test if the code worked by printing the
-fasta_dict = load_fasta("Example.fasta")
-print(f"Loaded {len(fasta_dict)} sequences.")
-print(fasta_dict)
 
 if __name__ == "__main__":
     main()
