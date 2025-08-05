@@ -14,7 +14,7 @@ OUTPUT_FILE = "output/orfs/orf_output.fasta"
 #OUTPUT_VIS_FILE = "/output/visualization/orf_visualization.png" ---> Potential use!
 
 with open(OUTPUT_FILE, "w") as f:   #Clears file once when first running
-        f.close()
+    f.close()
 
 def load_fasta(filepath):
     # Team Member Name: Tyler
@@ -34,14 +34,10 @@ def load_fasta(filepath):
             # If we were collecting a previous record, save it
             if header is not None:
                 sequences[header] = sequence
-
-
             # drop the leading '>'
             header = line[1:]
             # reset sequence holder        
             sequence = ""            
-
-
         # Sequence line
         elif line != "":              
             sequence = sequence + line
@@ -51,8 +47,6 @@ def load_fasta(filepath):
     # Close the file and hand back the dictionary
     file.close()
     return sequences
-
- 
 
 def reverse_complement(seq):
     # Team Member Name: Arjit
@@ -67,10 +61,8 @@ def reverse_complement(seq):
     complement_bases = [Complement_map.get(base.upper(), 'N') for base in reversed_seq]
     # Joins the list of bases back into a string (will be the complementary string)
     return ''.join(complement_bases)
- 
 
 def find_orfs(header, sequence, min_len, strand="+"):
-                                                    
     # Team Member Name: Seth    
     # TODO: Identify ORFs in all 3 reading frames for one strand
 
@@ -83,7 +75,7 @@ def find_orfs(header, sequence, min_len, strand="+"):
     len_diction = {header: []}
     dir_diction = {header: []}
 
-   #Values used to iterrate through both text and while loop to truncate to one loop for all 3 reading frames
+    #Values used to iterrate through both text and while loop to truncate to one loop for all 3 reading frames
     z = 0
     if strand == "-":   #Checks if the the reading frames need to iterate through 4, 5, and 6 on negative strand
         r_frame = 4
@@ -92,17 +84,12 @@ def find_orfs(header, sequence, min_len, strand="+"):
     #While loop which controls and iterates through the reading frame
     while z < 3:
         for i in range(z, len(sequence), 3):
-            
             total_ORF = ""  #Reusable variable
-            
             ORF_1_codon = sequence[i:i+3]
-            
             if ORF_1_codon in start_codons: #If a codon every 3 bases matches start, will execute loop
-                
                 for p in range(i, len(sequence), 3):    #New range this time starting at the start codon
                     current_codon = sequence[p:p+3]     #Needs to stay in groups of 3 to continue checking for stop codons
                     total_ORF += current_codon          #Adds current 3 bases to running total after start codon discovery
-                    
                     if current_codon in stop_codons:    #Begins check to see if ORF meets minimum requirements
                         if len(total_ORF) <= min_len:        #Breaks loop if too short
                             break
@@ -115,12 +102,9 @@ def find_orfs(header, sequence, min_len, strand="+"):
                             break
                     else:
                         continue
-    
         z += 1
         r_frame += 1
-
     return [frame_diction, pos_diction, len_diction, dir_diction, ORF_diction]
- 
 
 def format_orf_output(header, frame, position, length, direction, seq):
     # Team Member Name: Arjit
@@ -131,32 +115,21 @@ def format_orf_output(header, frame, position, length, direction, seq):
     elif direction == "-":
         direction_str = "REV"
     else:
-        direction_str = direction  # Fall back to whatever was passed if not +/-
+        direction_str = direction  # Fall back to whatever was passed if not +/- 
     # This structures the important information in the header of the output
     fasta_header = f">{header} | {frame} | {position} | {length} | {direction_str}"
-
     codon_seq = ' '.join(seq[i:i+3] for i in range(0, len(seq), 3))
-    
     # This adds the orf sequence in the proper place after the header
     structured_entry = f"{fasta_header}\n{codon_seq}\n"
-
     # This returns a properly formatted FASTA header and codon-seperated sequence
     return structured_entry
 
- 
-
 def create_visualization(orf_data, output_path):
-
-
-    
     lengths, frames = orf_data           # unpack the two lists
-    idx        = range(1, len(lengths)+1)
-
-#create figure
+    idx = range(1, len(lengths)+1)
+    #create figure
     plt.figure()
     bars = plt.bar(idx, lengths)
-
-
     # colour bars by frame
     colour_map = {1: "cornflowerblue",
                   2: "darkorange",
@@ -164,24 +137,18 @@ def create_visualization(orf_data, output_path):
                   "-": "crimson"}
     for bar, frm in zip(bars, frames):
         bar.set_color(colour_map.get(frm, "grey"))
-
-#create labels and title
+    #create labels and title
     plt.xlabel("ORF number")
     plt.ylabel("Length (nt)")
     plt.title("ORF lengths by reading frame")
-
-
     legend_handles = [Patch(color=c, label=f"Frame {f}")
                       for f, c in colour_map.items()]
     plt.legend(handles=legend_handles, title="Reading frame")
-
-#fix formating, save, and finish making graph
+    #fix formating, save, and finish making graph
     plt.tight_layout()
     plt.savefig(output_path, dpi=300)
     plt.close()
-
-
-pass
+    pass
 
 def main():
     # Team Member Name: Seth, Arjit, Tyler
@@ -206,7 +173,6 @@ def main():
             stored_fasta_info = load_fasta(user_filepath)  #headers and sequences stored from FASTA file in dictionary
 
             for h_key, value in stored_fasta_info.items():
-
                 positive_complete_ORF = find_orfs(h_key, value, user_minlen)
                 stored_complete_fra[h_key] = positive_complete_ORF[0]
                 stored_complete_pos[h_key] = positive_complete_ORF[1]
@@ -236,24 +202,20 @@ def main():
                     # Write to output file (append mode)
                     with open(OUTPUT_FILE, "a") as f_out:
                         f_out.write(output + "\n")              
-		    
-		#Gives a list with two lists for visualization purposes: [[len], [fra]] ---- can be modified to include a header as well for visualization if needed
+            
+                #Gives a list with two lists for visualization purposes: [[len], [fra]] ---- can be modified to include a header as well for visualization if needed
                 #Does this instead of just passing both lists separately because we are unsure if we can add variables to these functions
                 lengths  = stored_complete_len[h_key]   
-    		frames   = stored_complete_fra[h_key]   
-   		stored_len_fra = [lengths, frames]
+                frames   = stored_complete_fra[h_key]   
+                stored_len_fra = [lengths, frames]
 
-		OUTPUT_VIS_FILE = f"output/visualizations/{h_key}_orf_lengths.png"
-
+                OUTPUT_VIS_FILE = f"output/visualizations/{h_key}_orf_lengths.png"
                 create_visualization(stored_len_fra, OUTPUT_VIS_FILE)
 
-                user_filepath = input("ORF check complete. enter a new file or type 'End' to quit:")
+            user_filepath = input("ORF check complete. enter a new file or type 'End' to quit:")
                     
         except FileNotFoundError:
-            user_file = input("File not found, enter a correct file name or type 'End' to quit:")
-    
-     
-
+            user_filepath = input("File not found, enter a correct file name or type 'End' to quit:")
 
 #Test if the code worked by printing the
 fasta_dict = load_fasta("Example.fasta")
@@ -262,4 +224,3 @@ print(fasta_dict)
 
 if __name__ == "__main__":
     main()
-
