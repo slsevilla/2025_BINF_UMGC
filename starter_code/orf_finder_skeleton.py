@@ -162,6 +162,7 @@ def main():
     stored_complete_len = []
     stored_complete_dir = []
     stored_complete_ORF = []
+    stored_complete_headers = []
 
     # this is for visualization function. Uses input of two lists: lengths and frames
     stored_len_fra = [[], []]
@@ -184,6 +185,7 @@ def main():
                 stored_complete_len.extend(positive_complete_ORF[2][h_key])
                 stored_complete_dir.extend(positive_complete_ORF[3][h_key])
                 stored_complete_ORF.extend(positive_complete_ORF[4][h_key])
+                stored_complete_headers.extend([h_key] * len(positive_complete_ORF[4][h_key]))
 
                 #Negative strand ORFs
                 stored_reverse_comp[h_key] = reverse_complement(value)
@@ -193,6 +195,7 @@ def main():
                 stored_complete_len.extend(negative_complete_ORF[2][h_key])
                 stored_complete_dir.extend(negative_complete_ORF[3][h_key])
                 stored_complete_ORF.extend(negative_complete_ORF[4][h_key])
+                stored_complete_headers.extend([h_key] * len(negative_complete_ORF[4][h_key]))
 
             #Iterate and print/save all ORFs
             for i in range(len(stored_complete_ORF)):
