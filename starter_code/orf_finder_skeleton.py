@@ -174,19 +174,15 @@ def main():
 
             for h_key, value in stored_fasta_info.items():
                 positive_complete_ORF = find_orfs(h_key, value, user_minlen)
-                stored_complete_fra[h_key] = positive_complete_ORF[0]
-                stored_complete_pos[h_key] = positive_complete_ORF[1]
-                stored_complete_len[h_key] = positive_complete_ORF[2]
-                stored_complete_dir[h_key] = positive_complete_ORF[3]
-                stored_complete_ORF[h_key] = positive_complete_ORF[4]
-
-                stored_reverse_comp[h_key] = reverse_complement(value)    #stores dictionary of repeat header, but with reverse complement
+                stored_reverse_comp[h_key] = reverse_complement(value)
                 negative_complete_ORF = find_orfs(h_key, stored_reverse_comp[h_key], user_minlen, "-")
-                stored_complete_fra[h_key].append(negative_complete_ORF[0])
-                stored_complete_pos[h_key].append(negative_complete_ORF[1])
-                stored_complete_len[h_key].append(negative_complete_ORF[2])
-                stored_complete_dir[h_key].append(negative_complete_ORF[3])
-                stored_complete_ORF[h_key].append(negative_complete_ORF[4])
+
+                # Each of these are lists of results. We concatenate them.
+                stored_complete_fra[h_key] = positive_complete_ORF[0][h_key] + negative_complete_ORF[0][h_key]
+                stored_complete_pos[h_key] = positive_complete_ORF[1][h_key] + negative_complete_ORF[1][h_key]
+                stored_complete_len[h_key] = positive_complete_ORF[2][h_key] + negative_complete_ORF[2][h_key]
+                stored_complete_dir[h_key] = positive_complete_ORF[3][h_key] + negative_complete_ORF[3][h_key]
+                stored_complete_ORF[h_key] = positive_complete_ORF[4][h_key] + negative_complete_ORF[4][h_key]
 
                 #Iterates through number of ORFs and pulls single value from each list, stores as single value, and passes that to format function for printing
                 for i in range(len(stored_complete_ORF[h_key])):
