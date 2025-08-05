@@ -11,7 +11,6 @@ os.makedirs("output/orfs", exist_ok=True)
 os.makedirs("output/visualizations", exist_ok=True)
 
 OUTPUT_FILE = "output/orfs/orf_output.fasta"
-#OUTPUT_VIS_FILE = "/output/visualization/orf_visualization.png" ---> Potential use!
 
 with open(OUTPUT_FILE, "w") as f:   #Clears file once when first running
     f.close()
